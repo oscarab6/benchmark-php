@@ -18,7 +18,10 @@
   },
   "scripts": {
     "cs:check": "php-cs-fixer fix --dry-run --diff",
-    "cs:fix": "php-cs-fixer fix"
+    "cs:fix": "php-cs-fixer fix",
+    "test": "phpunit",
+    "test:unit": "phpunit --testsuite unit",
+    "test:integration": "phpunit --testsuite integration"
   },
   "config": {
     "sort-packages": true,
@@ -27,6 +30,7 @@
     }
   },
   "require-dev": {
-    "friendsofphp/php-cs-fixer": "^3.95"
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "phpunit/phpunit": "^12.5"
   }
 }
