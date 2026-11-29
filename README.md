@@ -1,5 +1,8 @@
 # Microservicio PHP · Benchmark de algoritmos
 
+[![CI](https://github.com/oscarab6/benchmark-php/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/oscarab6/benchmark-php/actions/workflows/ci.yml)
+
+
 Microservicio en PHP del **proyecto global** de Prácticas Continuas (Máster en Ingeniería del Software, Universidad de Murcia).
 
 Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devuelve la **mediana** del tiempo de ejecución en milisegundos. El frontend del proyecto consulta este servicio y los de los demás lenguajes para comparar su rendimiento.

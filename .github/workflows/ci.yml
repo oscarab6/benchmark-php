@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read # leer el código (checkout)
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", tools: "composer:v2", coverage: none }
+      - name: Validar composer.json y composer.lock
+        run: composer validate --strict
+      - name: Instalar dependencias
+        uses: ramsey/composer-install@v4 # composer install con caché
+      - name: Comprobar formato
+        run: composer cs:check # el PHP-CS-Fixer del Boletín 1
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # leer el código (checkout)
+      actions: read # dorny/test-reporter consulta los runs del workflow
+      checks: write # dorny/test-reporter publica el informe como check del PR
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", tools: "composer:v2", coverage: none }
+      - name: Instalar dependencias
+        uses: ramsey/composer-install@v4
+      - name: Tests
+        run: composer test -- --log-junit build/junit.xml
+      - name: Subir informe JUnit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit
+          path: build/junit.xml
+          retention-days: 7
+      - name: Publicar informe de tests
+        # En los PR desde forks el token es de solo lectura y este paso fallaría:
+        # solo se ejecuta en push a main y en PR de ramas de este repositorio.
+        # En los forks el informe sigue disponible como artefacto "junit".
+        if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        uses: dorny/test-reporter@v3
+        with:
+          name: Resultados PHPUnit
+          path: build/junit.xml
+          reporter: phpunit-junit
+          fail-on-empty: false # al principio no hay tests
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3", tools: "composer:v2", coverage: none }
+      - name: Instalar dependencias de producción
+        uses: ramsey/composer-install@v4
+        with:
+          composer-options: "--no-dev --optimize-autoloader"
+      - name: Subir paquete
+        uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: |
+            composer.json
+            composer.lock
+            vendor/
+            src/
+            public/
+          retention-days: 7
