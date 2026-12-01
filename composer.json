@@ -4,7 +4,9 @@
   "type": "project",
   "license": "MIT",
   "require": {
-    "php": ">=8.3"
+    "php": ">=8.3",
+    "slim/psr7": "^1.8",
+    "slim/slim": "^4.16"
   },
   "autoload": {
     "psr-4": {
@@ -21,7 +23,11 @@
     "cs:fix": "php-cs-fixer fix",
     "test": "phpunit",
     "test:unit": "phpunit --testsuite unit",
-    "test:integration": "phpunit --testsuite integration"
+    "test:integration": "phpunit --testsuite integration",
+    "start": [
+      "Composer\\Config::disableProcessTimeout",
+      "php -S 0.0.0.0:8080 -t public public/index.php"
+    ]
   },
   "config": {
     "sort-packages": true,
