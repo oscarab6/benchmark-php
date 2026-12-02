@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Algorithm\AlgorithmRegistry;
+use App\Benchmark\BenchmarkService;
 use Slim\App;
 use Slim\Factory\AppFactory as SlimAppFactory;
 
@@ -39,5 +41,8 @@ final class AppFactory
     private static function registerRoutes(App $app): void
     {
         $app->get('/health', new HealthController());
+
+        $benchmarkService = new BenchmarkService(AlgorithmRegistry::withDefaults());
+        $app->post('/api/v1/benchmark', new BenchmarkController($benchmarkService));
     }
 }

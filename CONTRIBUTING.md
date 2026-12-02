@@ -361,7 +361,7 @@ Todos los algoritmos implementan la interfaz `App\Algorithm\Algorithm` (`src/Alg
     );
     ```
 3. **Añade sus tests unitarios** en `tests/Unit/Algorithm/`, por ejemplo `QuickSortTest.php`, siguiendo `MergeSortTest`: casos conocidos con _data provider_, una entrada aleatoria grande comparada con `sort()` de PHP y la generación de la entrada.
-4. **Actualiza los tests que dependían de que no estuviera implementado.** `BenchmarkEndpointTest` comprueba que `quicksort` devuelve 501. Al implementarlo, cambia ese test para que use otro algoritmo que siga pendiente (o elimínalo si ya no queda ninguno) y añade uno que compruebe que tu algoritmo devuelve 200.
+4. **No hace falta tocar los tests de integración.** `BenchmarkEndpointTest` comprueba automáticamente que cada algoritmo registrado en `withDefaults()` responde 200 con su medición, así que el tuyo quedará probado de extremo a extremo en cuanto lo registres. El test del 501 elige por sí solo un algoritmo del contrato que siga pendiente (y se salta si ya no queda ninguno).
 5. **Actualiza la tabla de algoritmos** del README.
 6. Comprueba que todo pasa (`composer cs:check` y `composer test`) y abre el Pull Request enlazando el Issue con `Closes #N`.
 

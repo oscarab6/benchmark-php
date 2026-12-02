@@ -23,11 +23,34 @@ abstract class IntegrationTestCase extends TestCase
         $this->app = AppFactory::create(logErrors: false);
     }
 
-    protected function request(string $method, string $path): ResponseInterface
-    {
+    /**
+     * @param string|null $body        cuerpo de la petición tal cual (puede ser JSON mal formado)
+     * @param string|null $contentType cabecera Content-Type que se envía con el cuerpo
+     */
+    protected function request(
+        string $method,
+        string $path,
+        ?string $body = null,
+        ?string $contentType = 'application/json',
+    ): ResponseInterface {
         $request = (new ServerRequestFactory())->createServerRequest($method, $path);
 
+        if ($body !== null) {
+            $request->getBody()->write($body);
+            if ($contentType !== null) {
+                $request = $request->withHeader('Content-Type', $contentType);
+            }
+        }
+
         return $this->app->handle($request);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    protected function postJson(string $path, array $data): ResponseInterface
+    {
+        return $this->request('POST', $path, json_encode($data, JSON_THROW_ON_ERROR));
     }
 
     /**

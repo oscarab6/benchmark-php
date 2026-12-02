@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Algorithm\AlgorithmNotImplementedException;
+use App\Algorithm\UnknownAlgorithmException;
+use App\Benchmark\InvalidSizeException;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -37,6 +40,9 @@ final class JsonErrorHandler implements ErrorHandlerInterface
         $headers = [];
 
         [$status, $message] = match (true) {
+            $exception instanceof UnknownAlgorithmException,
+            $exception instanceof InvalidSizeException => [400, $exception->getMessage()],
+            $exception instanceof AlgorithmNotImplementedException => [501, $exception->getMessage()],
             $exception instanceof HttpNotFoundException => [
                 404,
                 sprintf('Ruta no encontrada: %s %s', $method, $path),
