@@ -2,16 +2,33 @@
 
 [![CI](https://github.com/oscarab6/benchmark-php/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/oscarab6/benchmark-php/actions/workflows/ci.yml)
 
-
 Microservicio en PHP del **proyecto global** de Prácticas Continuas (Máster en Ingeniería del Software, Universidad de Murcia).
 
 Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devuelve la **mediana** del tiempo de ejecución en milisegundos. El frontend del proyecto consulta este servicio y los de los demás lenguajes para comparar su rendimiento.
 
-> **Estado:** en construcción. De momento el repositorio solo tiene la configuración; la API y el primer algoritmo (MergeSort) llegan en los siguientes PR.
+## Algoritmos
 
-## Contrato de la API
+| Algoritmo | Nombre en la API | Estado | Tamaño máximo |
+|-----------|------------------|--------|---------------|
+| MergeSort | `mergesort` | ✅ Implementado | 1.000.000 |
+| QuickSort | `quicksort` | ⏳ Pendiente (501) | — |
+| InsertionSort | `insertionsort` | ⏳ Pendiente (501) | — |
+| SelectionSort | `selectionsort` | ⏳ Pendiente (501) | — |
+| Fibonacci | `fibonacci` | ⏳ Pendiente (501) | — |
+| Multiplicación de matrices | `matmul` | ⏳ Pendiente (501) | — |
 
-> Provisional: se debe consensuar con el resto de grupos.
+¿Quieres implementar alguno? Mira los issues abiertos y la sección *Cómo añadir un algoritmo* de [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## API
+
+> El contrato es el común del proyecto global y se debe mantener igual en todos los lenguajes.
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| `POST` | `/api/v1/benchmark` | Mide un algoritmo |
+| `GET` | `/health` | Estado del servicio |
+
+### `POST /api/v1/benchmark`
 
 ```http
 POST /api/v1/benchmark
@@ -20,17 +37,46 @@ Content-Type: application/json
 { "algorithm": "mergesort", "size": 10000 }
 ```
 
+- `algorithm` (texto, obligatorio): nombre del algoritmo. No distingue mayúsculas.
+- `size` (entero, obligatorio): tamaño de la entrada, entre 1 y el máximo del algoritmo.
+
+Respuesta `200 OK`:
+
 ```json
 {
   "language": "php",
   "algorithm": "mergesort",
   "size": 10000,
-  "timeMs": 12.34,
+  "timeMs": 8.304522,
   "runs": 5
 }
 ```
 
-Algoritmos previstos: `mergesort`, `quicksort`, `insertionsort`, `selectionsort`, `fibonacci` y `matmul`.
+**Cómo se mide:** el algoritmo se ejecuta 5 veces, cada una con una entrada aleatoria nueva. La generación de la entrada no cuenta en el tiempo: solo se mide la ejecución, con `hrtime()`. `timeMs` es la mediana de las 5 ejecuciones en milisegundos, con la precisión del reloj (nanosegundos, es decir, hasta 6 decimales).
+
+Con el tamaño máximo, la petición completa tarda unos segundos, porque son 5 ejecuciones más la generación de las entradas.
+
+### `GET /health`
+
+```json
+{ "status": "UP" }
+```
+
+### Errores
+
+Todos los errores devuelven un JSON con el motivo:
+
+```json
+{ "error": "El tamaño debe estar entre 1 y 1000000 (recibido: 0)" }
+```
+
+| Código | Cuándo |
+|--------|--------|
+| `400 Bad Request` | El cuerpo no es un objeto JSON, falta la cabecera `Content-Type: application/json`, falta `algorithm` o `size`, `size` no es un entero o está fuera de rango, o el algoritmo no existe en el contrato |
+| `501 Not Implemented` | El algoritmo existe en el contrato, pero aún no está implementado en PHP |
+| `404 Not Found` | La ruta no existe |
+| `405 Method Not Allowed` | Método incorrecto (p. ej. `GET /api/v1/benchmark`). La cabecera `Allow` indica los admitidos |
+| `500 Internal Server Error` | Error inesperado. El detalle solo queda en el log del servidor |
 
 ## Requisitos
 
@@ -47,6 +93,36 @@ composer install
 git config core.hooksPath .githooks   # activa el hook de pre-commit (una vez por clon)
 ```
 
+### Arrancar el servicio
+
+```bash
+composer start
+```
+
+El servicio queda en http://localhost:8080. Para pararlo, `Ctrl+C`.
+
+### Probarlo con curl
+
+```bash
+curl http://localhost:8080/health
+
+curl -X POST http://localhost:8080/api/v1/benchmark \
+  -H "Content-Type: application/json" \
+  -d '{"algorithm": "mergesort", "size": 10000}'
+```
+
+## Tests
+
+```bash
+composer test               # todos
+composer test:unit          # unitarios: algoritmos y medición (tests/Unit)
+composer test:integration   # integración: endpoints de la API (tests/Integration)
+```
+
+Los tests de integración no levantan ningún servidor: crean la misma aplicación que `public/index.php` y le pasan las peticiones directamente.
+
+Si falla un test unitario, la pieza concreta está mal; si solo fallan los de integración, el problema está en cómo se conectan (rutas, JSON o errores).
+
 ## Formato del código
 
 El estilo se basa en PSR-12 y se aplica con PHP-CS-Fixer:
@@ -57,6 +133,29 @@ composer cs:fix     # lo corrige
 ```
 
 El hook de pre-commit ejecuta `cs:fix` automáticamente en cada commit.
+
+## Integración continua
+
+Cada Pull Request y cada cambio en `main` pasan por el pipeline de [GitHub Actions](.github/workflows/ci.yml), con tres jobs encadenados:
+
+1. `lint`: `composer validate --strict` y comprobación de formato.
+2. `test`: todos los tests, con el informe de resultados en el resumen (_Summary_) de la ejecución.
+3. `package`: instalación de las dependencias de producción.
+
+Los tres son obligatorios para poder fusionar en `main`.
+
+## Estructura
+
+```
+public/index.php        punto de entrada del servidor
+src/
+├── Algorithm/          interfaz Algorithm, algoritmos y AlgorithmRegistry
+├── Benchmark/          medición: BenchmarkService, Statistics (mediana) y reloj
+└── Http/               Slim: AppFactory (rutas), controladores y JsonErrorHandler
+tests/
+├── Unit/
+└── Integration/
+```
 
 ## Cómo contribuir
 
