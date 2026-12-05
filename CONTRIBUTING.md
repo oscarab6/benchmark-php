@@ -187,11 +187,11 @@ Antes de solicitar la integración, comprueba que:
 
 Los Pull Requests deberán superar las comprobaciones automáticas de CI y obtener la revisión y aprobación correspondiente de los propietarios del código. El pipeline tiene tres checks obligatorios, encadenados:
 
-| Check     | Qué comprueba                                                                     |
-| --------- | --------------------------------------------------------------------------------- |
-| `lint`    | `composer validate --strict` y formato con PHP-CS-Fixer                           |
-| `test`    | Todos los tests de PHPUnit. El resultado aparece en el check _Resultados PHPUnit_ |
-| `package` | Que se pueden instalar las dependencias de producción                             |
+| Check     | Qué comprueba                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| `lint`    | `composer validate --strict` y formato con PHP-CS-Fixer                                         |
+| `test`    | Todos los tests de PHPUnit. El informe aparece en el resumen (_Summary_) de la ejecución del CI |
+| `package` | Que se pueden instalar las dependencias de producción                                           |
 
 Si main avanza mientras tu Pull Request está abierto, GitHub pedirá actualizar la rama antes de fusionar: pulsa **Update branch** en el Pull Request y espera a que el CI vuelva a pasar.
 
@@ -288,7 +288,7 @@ Describe los cambios realizados, enlaza el Issue con `Closes #N` y explica por q
 
 Si es tu primera contribución a este repositorio, GitHub no ejecuta el CI automáticamente: verás el mensaje de que un mantenedor debe aprobar los workflows. Es una medida de seguridad de GitHub para los Pull Requests desde forks. Un miembro del grupo revisará los cambios y pulsará **Approve and run**. A partir de que se fusione tu primera contribución, ya no será necesario.
 
-En los Pull Requests desde forks, el check _Resultados PHPUnit_ no se publica (GitHub no da permisos de escritura a los forks), pero el informe de tests está disponible como artefacto `junit` en la ejecución del CI.
+El informe de tests se publica en el resumen de la ejecución del CI, también en los Pull Requests desde forks: abre el check `test` del Pull Request, pulsa **Summary** y verás cada test con su resultado. También está disponible como artefacto `junit`.
 
 #### 9. Mantener tu rama actualizada
 
