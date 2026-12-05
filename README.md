@@ -8,25 +8,25 @@ Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devue
 
 ## Algoritmos
 
-| Algoritmo | Nombre en la API | Estado | Tamaño máximo |
-|-----------|------------------|--------|---------------|
-| MergeSort | `mergesort` | ✅ Implementado | 1.000.000 |
-| QuickSort | `quicksort` | ⏳ Pendiente (501) | — |
-| InsertionSort | `insertionsort` | ⏳ Pendiente (501) | — |
-| SelectionSort | `selectionsort` | ⏳ Pendiente (501) | — |
-| Fibonacci | `fibonacci` | ⏳ Pendiente (501) | — |
-| Multiplicación de matrices | `matmul` | ⏳ Pendiente (501) | — |
+| Algoritmo                  | Nombre en la API | Estado             | Tamaño máximo |
+| -------------------------- | ---------------- | ------------------ | ------------- |
+| MergeSort                  | `mergesort`      | ✅ Implementado    | 1.000.000     |
+| QuickSort                  | `quicksort`      | ⏳ Pendiente (501) | —             |
+| InsertionSort              | `insertionsort`  | ⏳ Pendiente (501) | —             |
+| SelectionSort              | `selectionsort`  | ⏳ Pendiente (501) | —             |
+| Fibonacci                  | `fibonacci`      | ⏳ Pendiente (501) | —             |
+| Multiplicación de matrices | `matmul`         | ⏳ Pendiente (501) | —             |
 
-¿Quieres implementar alguno? Mira los issues abiertos y la sección *Cómo añadir un algoritmo* de [CONTRIBUTING.md](CONTRIBUTING.md).
+¿Quieres implementar alguno? Mira los issues abiertos y la sección _Cómo añadir un algoritmo_ de [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## API
 
 > El contrato es el común del proyecto global y se debe mantener igual en todos los lenguajes.
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| `POST` | `/api/v1/benchmark` | Mide un algoritmo |
-| `GET` | `/health` | Estado del servicio |
+| Método | Ruta                | Descripción         |
+| ------ | ------------------- | ------------------- |
+| `POST` | `/api/v1/benchmark` | Mide un algoritmo   |
+| `GET`  | `/health`           | Estado del servicio |
 
 ### `POST /api/v1/benchmark`
 
@@ -44,11 +44,11 @@ Respuesta `200 OK`:
 
 ```json
 {
-  "language": "php",
-  "algorithm": "mergesort",
-  "size": 10000,
-  "timeMs": 8.304522,
-  "runs": 5
+    "language": "php",
+    "algorithm": "mergesort",
+    "size": 10000,
+    "timeMs": 8.304522,
+    "runs": 5
 }
 ```
 
@@ -70,13 +70,13 @@ Todos los errores devuelven un JSON con el motivo:
 { "error": "El tamaño debe estar entre 1 y 1000000 (recibido: 0)" }
 ```
 
-| Código | Cuándo |
-|--------|--------|
-| `400 Bad Request` | El cuerpo no es un objeto JSON, falta la cabecera `Content-Type: application/json`, falta `algorithm` o `size`, `size` no es un entero o está fuera de rango, o el algoritmo no existe en el contrato |
-| `501 Not Implemented` | El algoritmo existe en el contrato, pero aún no está implementado en PHP |
-| `404 Not Found` | La ruta no existe |
-| `405 Method Not Allowed` | Método incorrecto (p. ej. `GET /api/v1/benchmark`). La cabecera `Allow` indica los admitidos |
-| `500 Internal Server Error` | Error inesperado. El detalle solo queda en el log del servidor |
+| Código                      | Cuándo                                                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400 Bad Request`           | El cuerpo no es un objeto JSON, falta la cabecera `Content-Type: application/json`, falta `algorithm` o `size`, `size` no es un entero o está fuera de rango, o el algoritmo no existe en el contrato |
+| `501 Not Implemented`       | El algoritmo existe en el contrato, pero aún no está implementado en PHP                                                                                                                              |
+| `404 Not Found`             | La ruta no existe                                                                                                                                                                                     |
+| `405 Method Not Allowed`    | Método incorrecto (p. ej. `GET /api/v1/benchmark`). La cabecera `Allow` indica los admitidos                                                                                                          |
+| `500 Internal Server Error` | Error inesperado. El detalle solo queda en el log del servidor                                                                                                                                        |
 
 ## Requisitos para desarrollo local
 
@@ -163,11 +163,11 @@ El hook de pre-commit ejecuta `cs:fix` automáticamente en cada commit.
 
 ## Integración continua
 
-Cada Pull Request y cada cambio en `main` pasan por el pipeline de [GitHub Actions](.github/workflows/ci.yml), con tres jobs encadenados:
+Cada Pull Request y cada cambio en `main` ejecutan el workflow de [GitHub Actions](.github/workflows/ci.yml), con tres jobs encadenados:
 
 1. `lint`: `composer validate --strict` y comprobación de formato.
 2. `test`: todos los tests, con el informe de resultados en el resumen (_Summary_) de la ejecución.
-3. `package`: instalación de las dependencias de producción.
+3. `docker`: construye la imagen, espera a que esté `healthy` y comprueba por HTTP la salud, el benchmark de MergeSort y el error 404 de Slim.
 
 Los tres son obligatorios para poder fusionar en `main`.
 
