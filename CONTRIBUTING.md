@@ -185,13 +185,14 @@ Antes de solicitar la integración, comprueba que:
 
 - **El título del Pull Request sigue la convención de commits** (`tipo(ámbito): descripción`). Al hacer _Squash and merge_, el título se convierte en el mensaje del commit en main. Si el PR tiene varios commits, GitHub propone como título el nombre de la rama: cámbialo antes de fusionar.
 
-Los Pull Requests deberán superar las comprobaciones automáticas de CI y obtener la revisión y aprobación correspondiente de los propietarios del código. El pipeline tiene tres checks obligatorios, encadenados:
+Los Pull Requests deberán superar las comprobaciones automáticas de CI y obtener la revisión y aprobación correspondiente de los propietarios del código. Tras pasar `lint` y `test`, GitHub Actions ejecuta `package` y `docker` en paralelo.
 
 | Check     | Qué comprueba                                                                                   |
 | --------- | ----------------------------------------------------------------------------------------------- |
 | `lint`    | `composer validate --strict` y formato con PHP-CS-Fixer                                         |
 | `test`    | Todos los tests de PHPUnit. El informe aparece en el resumen (_Summary_) de la ejecución del CI |
 | `package` | Que se pueden instalar las dependencias de producción                                           |
+| `docker`  | Que la imagen arranca y sirve por HTTP la salud, el benchmark de MergeSort y el error 404 de Slim |
 
 Si main avanza mientras tu Pull Request está abierto, GitHub pedirá actualizar la rama antes de fusionar: pulsa **Update branch** en el Pull Request y espera a que el CI vuelva a pasar.
 

@@ -163,13 +163,12 @@ El hook de pre-commit ejecuta `cs:fix` automáticamente en cada commit.
 
 ## Integración continua
 
-Cada Pull Request y cada cambio en `main` pasan por el pipeline de [GitHub Actions](.github/workflows/ci.yml), con tres jobs encadenados:
+Cada Pull Request y cada cambio en `main` ejecutan el workflow de [GitHub Actions](.github/workflows/ci.yml). Cuando pasan `lint` y `test`, se ejecutan `package` y `docker` en paralelo.
 
 1. `lint`: `composer validate --strict` y comprobación de formato.
 2. `test`: todos los tests, con el informe de resultados en el resumen (_Summary_) de la ejecución.
 3. `package`: instalación de las dependencias de producción.
-
-Los tres son obligatorios para poder fusionar en `main`.
+4. `docker` construye la imagen, espera a que esté `healthy` y comprueba por HTTP la salud, el benchmark de MergeSort y el error 404 de Slim.
 
 ## Estructura
 

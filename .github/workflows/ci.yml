@@ -79,3 +79,61 @@ jobs:
             src/
             public/
           retention-days: 7
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Construir la imagen
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: benchmark-php:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Arrancar el contenedor
+        id: arrancar
+        run: docker run -d --name api -p 127.0.0.1:8080:8080 benchmark-php:ci
+      - name: Esperar a que el contenedor esté healthy
+        run: |
+          for intento in {1..30}; do
+            estado=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' api)
+            echo "Intento $intento: $estado"
+            case "$estado" in
+              'running healthy') exit 0 ;;
+              'running starting') sleep 2 ;;
+              *) break ;;
+            esac
+          done
+          echo "El contenedor no ha llegado a healthy"
+          exit 1
+      - name: Probar la API por HTTP
+        shell: bash
+        run: |
+          respuesta="$RUNNER_TEMP/respuesta.json"
+          comprobar_http() {
+            local esperado=$1 ruta=$2 codigo
+            shift 2
+            codigo=$(curl -sS --max-time 10 -o "$respuesta" -w '%{http_code}' \
+              "$@" "http://127.0.0.1:8080$ruta")
+            echo "$ruta → HTTP $codigo (esperado $esperado)"
+            test "$codigo" = "$esperado"
+          }
+
+          comprobar_http 200 /health
+          jq -e '.status == "UP"' "$respuesta"
+
+          comprobar_http 200 /api/v1/benchmark -H 'Content-Type: application/json' \
+            -d '{"algorithm":"mergesort","size":1000}'
+          jq -e '.language == "php" and .algorithm == "mergesort" and .size == 1000
+            and .runs == 5 and (.timeMs | type == "number" and . >= 0)' "$respuesta"
+
+          comprobar_http 404 /no-existe
+          jq -e '.error | startswith("Ruta no encontrada")' "$respuesta"
+      - name: Mostrar logs del contenedor si falla la prueba
+        if: failure() && steps.arrancar.outcome == 'success'
+        run: docker logs api
