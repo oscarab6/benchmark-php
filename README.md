@@ -78,13 +78,13 @@ Todos los errores devuelven un JSON con el motivo:
 | `405 Method Not Allowed` | Método incorrecto (p. ej. `GET /api/v1/benchmark`). La cabecera `Allow` indica los admitidos |
 | `500 Internal Server Error` | Error inesperado. El detalle solo queda en el log del servidor |
 
-## Requisitos
+## Requisitos para desarrollo local
 
 - Git
 - PHP 8.3 o superior, con las extensiones `mbstring`, `openssl`, `curl`, `dom` y `xml`
 - Composer 2
 
-## Puesta en marcha
+## Puesta en marcha con Composer
 
 ```bash
 git clone https://github.com/oscarab6/benchmark-php.git
@@ -101,7 +101,34 @@ composer start
 
 El servicio queda en http://localhost:8080. Para pararlo, `Ctrl+C`.
 
-### Probarlo con curl
+## Puesta en marcha con Docker
+
+Desde la raíz del repositorio, solo necesitas Docker para construir la imagen y arrancar la API en segundo plano.
+
+```bash
+docker build -t benchmark-php:local .
+docker run -d --name benchmark-php -p 127.0.0.1:8080:8080 benchmark-php:local
+docker ps --filter name=benchmark-php
+```
+
+Cuando la columna `STATUS` muestre `(healthy)`, la API estará lista en http://localhost:8080. Puedes [probar las dos rutas con curl](#probar-la-api-con-curl).
+
+Puedes parar el contenedor y volver a arrancarlo más tarde.
+
+```bash
+docker stop benchmark-php
+docker start benchmark-php
+```
+
+Cuando termines, para el contenedor y elimínalo. El último comando elimina también la imagen local si quieres liberar espacio.
+
+```bash
+docker stop benchmark-php
+docker rm benchmark-php
+docker image rm benchmark-php:local
+```
+
+## Probar la API con curl
 
 ```bash
 curl http://localhost:8080/health
