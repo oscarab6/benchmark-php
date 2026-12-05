@@ -56,30 +56,6 @@ jobs:
           path: build/junit.xml
           reporter: phpunit-junit
 
-  package:
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with: { php-version: "8.3", tools: "composer:v2", coverage: none }
-      - name: Instalar dependencias de producción
-        uses: ramsey/composer-install@v4
-        with:
-          composer-options: "--no-dev --optimize-autoloader"
-      - name: Subir paquete
-        uses: actions/upload-artifact@v7
-        with:
-          name: app
-          path: |
-            composer.json
-            composer.lock
-            vendor/
-            src/
-            public/
-          retention-days: 7
-
   docker:
     needs: test
     runs-on: ubuntu-latest
