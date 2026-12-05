@@ -31,10 +31,6 @@ jobs:
     needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read # leer el código (checkout)
-      actions: read # dorny/test-reporter consulta los runs del workflow
-      checks: write # dorny/test-reporter publica el informe como check del PR
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -51,16 +47,14 @@ jobs:
           path: build/junit.xml
           retention-days: 7
       - name: Publicar informe de tests
-        # En los PR desde forks el token es de solo lectura y este paso fallaría:
-        # solo se ejecuta en push a main y en PR de ramas de este repositorio.
-        # En los forks el informe sigue disponible como artefacto "junit".
-        if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        # Escribe el informe en el resumen (Summary) de la ejecución. No usa la API
+        # de GitHub, así que no necesita permisos y funciona también en los PR desde forks.
+        if: ${{ !cancelled() }}
         uses: dorny/test-reporter@v3
         with:
           name: Resultados PHPUnit
           path: build/junit.xml
           reporter: phpunit-junit
-          fail-on-empty: false # al principio no hay tests
 
   package:
     needs: test
