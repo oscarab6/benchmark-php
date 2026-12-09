@@ -101,6 +101,27 @@ composer start
 
 El servicio queda en http://localhost:8080. Para pararlo, `Ctrl+C`.
 
+## Imagen publicada (ghcr.io)
+
+Cada cambio que entra en `main` y cada versión se publican automáticamente como imagen Docker en GitHub Container Registry. Si solo quieres usar la API, no hace falta clonar el repositorio ni construir nada:
+
+```bash
+docker run -d --name benchmark-php -p 127.0.0.1:8080:8080 ghcr.io/oscarab6/benchmark-php:latest
+```
+
+Cuando `docker ps --filter name=benchmark-php` muestre `(healthy)`, la API estará en http://localhost:8080.
+
+| Tag            | Qué contiene                         | Cuándo usarlo                                                      |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------ |
+| `latest`       | Lo último de `main`                  | Desarrollo e integración con el frontend                           |
+| `1.0.0`        | La versión `v1.0.0`; no cambia nunca | Despliegues reproducibles                                          |
+| `1.0`, `1`     | La última versión 1.0.x y 1.x.x      | Recibir correcciones y algoritmos nuevos sin cambios incompatibles |
+| `sha-<commit>` | Un commit concreto de `main`         | Saber exactamente qué código lleva una imagen                      |
+
+Las versiones siguen [SemVer](https://semver.org/lang/es/): un algoritmo nuevo sube la versión menor (`1.1.0`), una corrección sube el parche (`1.0.1`) y solo un cambio incompatible del contrato de la API subiría la versión mayor (`2.0.0`). Las notas de cada versión están en [Releases](https://github.com/oscarab6/benchmark-php/releases).
+
+La publicación la hace el workflow [`release.yml`](.github/workflows/release.yml).
+
 ## Puesta en marcha con Docker
 
 Desde la raíz del repositorio, solo necesitas Docker para construir la imagen y arrancar la API en segundo plano.
