@@ -17,8 +17,11 @@ final class AlgorithmRegistryTest extends TestCase
     {
         $registry = AlgorithmRegistry::withDefaults();
 
+        // assertContains y no assertSame: el test sigue pasando cuando se registren
+        // más algoritmos. Cada algoritmo nuevo comprueba su registro en su propio test.
         $this->assertInstanceOf(MergeSort::class, $registry->get('mergesort'));
-        $this->assertSame(['mergesort'], $registry->implemented());
+        $this->assertContains('mergesort', $registry->implemented());
+
     }
 
     public function testNoDistingueMayusculasNiEspaciosAlrededor(): void
@@ -30,7 +33,10 @@ final class AlgorithmRegistryTest extends TestCase
 
     public function testUnAlgoritmoDelContratoSinImplementarLanzaNoImplementado(): void
     {
-        $registry = AlgorithmRegistry::withDefaults();
+        // Registro vacío y no withDefaults(): así quicksort sigue sin implementar
+        // aunque algún grupo lo registre en withDefaults().
+        $registry = new AlgorithmRegistry();
+
 
         $this->expectException(AlgorithmNotImplementedException::class);
         $this->expectExceptionMessage('quicksort');
