@@ -350,7 +350,8 @@ Todos los algoritmos implementan la interfaz `App\Algorithm\Algorithm` (`src/Alg
 
 1. **Crea la clase** en `src/Algorithm/`, por ejemplo `QuickSort.php`, que implemente `Algorithm`:
     - `name()`: el nombre exacto del contrato, en minúsculas (`quicksort`).
-    - `maxSize()`: el tamaño máximo admitido. Elígelo para que una petición con ese tamaño no tarde más de unos segundos (5 ejecuciones, incluida la generación de la entrada). Por ejemplo, un algoritmo O(n²) necesita un máximo mucho menor que MergeSort. La imagen Docker corta cada petición a los **30 s** y a los **128 MB** de memoria, pero PHP en la terminal (por ejemplo, con `composer test`) no tiene límite de tiempo: mide el máximo dentro del contenedor, como se explica en _Puesta en marcha con Docker_ del README. - `prepareInput(int $size)`: genera la entrada aleatoria. **No se mide**. Recibe el generador `Random\Randomizer` por el constructor, como `MergeSort`, para poder usar una semilla fija en los tests.
+    - `maxSize()`: el tamaño máximo admitido. Elígelo para que una petición con ese tamaño no tarde más de unos segundos (5 ejecuciones, incluida la generación de la entrada). Por ejemplo, un algoritmo O(n²) necesita un máximo mucho menor que MergeSort. La imagen Docker corta cada petición a los **30 s** y a los **128 MB** de memoria, pero PHP en la terminal (por ejemplo, con `composer test`) no tiene límite de tiempo: mide el máximo dentro del contenedor, como se explica en _Puesta en marcha con Docker_ del README.
+    - `prepareInput(int $size)`: genera la entrada aleatoria. **No se mide**. Recibe el generador `Random\Randomizer` por el constructor, como `MergeSort`, para poder usar una semilla fija en los tests.
     - `execute(mixed $input)`: ejecuta el algoritmo. **Es lo único que se mide**.
 2. **Regístrala** en `AlgorithmRegistry::withDefaults()` (`src/Algorithm/AlgorithmRegistry.php`):
     ```php
@@ -360,7 +361,6 @@ Todos los algoritmos implementan la interfaz `App\Algorithm\Algorithm` (`src/Alg
     );
     ```
 3. **Añade sus tests unitarios** en `tests/Unit/Algorithm/`, por ejemplo `QuickSortTest.php`, siguiendo `MergeSortTest`: casos conocidos con _data provider_, una entrada aleatoria grande comparada con `sort()` de PHP y la generación de la entrada. Incluye también un test que compruebe que `AlgorithmRegistry::withDefaults()->get('quicksort')` devuelve tu clase. Ponlo en tu fichero de test y no en `AlgorithmRegistryTest`, para que los PR de distintos algoritmos no choquen en el mismo fichero.
-
 4. **No hace falta tocar los tests de integración.** `BenchmarkEndpointTest` comprueba automáticamente que cada algoritmo registrado en `withDefaults()` responde 200 con su medición, así que el tuyo quedará probado de extremo a extremo en cuanto lo registres. El test del 501 elige por sí solo un algoritmo del contrato que siga pendiente (y se salta si ya no queda ninguno).
 5. **Actualiza la tabla de algoritmos** del README.
 6. Comprueba que todo pasa (`composer cs:check` y `composer test`) y abre el Pull Request enlazando el Issue con `Closes #N`.
