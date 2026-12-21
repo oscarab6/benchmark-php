@@ -8,14 +8,14 @@ Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devue
 
 ## Algoritmos
 
-| Algoritmo                  | Nombre en la API | Estado             | Tamaño máximo |
-| -------------------------- | ---------------- | ------------------ | ------------- |
-| MergeSort                  | `mergesort`      | ✅ Implementado    | 1.000.000     |
-| QuickSort                  | `quicksort`      | ⏳ Pendiente (501) | —             |
-| InsertionSort              | `insertionsort`  | ⏳ Pendiente (501) | —             |
-| SelectionSort              | `selectionsort`  | ⏳ Pendiente (501) | —             |
-| Fibonacci                  | `fibonacci`      | ⏳ Pendiente (501) | —             |
-| Multiplicación de matrices | `matmul`         | ⏳ Pendiente (501) | —             |
+| Algoritmo                            | Nombre en la API | Estado             | Tamaño máximo |
+| ------------------------------------ | ---------------- | ------------------ | ------------- |
+| MergeSort                            | `mergesort`      | ✅ Implementado    | 1.000.000     |
+| QuickSort                            | `quicksort`      | ⏳ Pendiente (501) | —             |
+| InsertionSort                        | `insertionsort`  | ⏳ Pendiente (501) | —             |
+| SelectionSort                        | `selectionsort`  | ⏳ Pendiente (501) | —             |
+| Fibonacci (`F(n) mod 1.000.000.007`) | `fibonacci`      | ✅ Implementado    | 10.000.000    |
+| Multiplicación de matrices           | `matmul`         | ⏳ Pendiente (501) | —             |
 
 ¿Quieres implementar alguno? Mira los issues abiertos y la sección _Cómo añadir un algoritmo_ de [CONTRIBUTING.md](CONTRIBUTING.md).
 
