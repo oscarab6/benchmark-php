@@ -14,7 +14,7 @@ Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devue
 | QuickSort                  | `quicksort`      | ⏳ Pendiente (501) | —             |
 | InsertionSort              | `insertionsort`  | ⏳ Pendiente (501) | —             |
 | SelectionSort              | `selectionsort`  | ⏳ Pendiente (501) | —             |
-| Fibonacci                  | `fibonacci`      | ⏳ Pendiente (501) | —             |
+| Fibonacci                  | `fibonacci`      | ✅ Implementado    | 10.000.000    |
 | Multiplicación de matrices | `matmul`         | ⏳ Pendiente (501) | —             |
 
 ¿Quieres implementar alguno? Mira los issues abiertos y la sección _Cómo añadir un algoritmo_ de [CONTRIBUTING.md](CONTRIBUTING.md).
