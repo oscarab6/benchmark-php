@@ -69,14 +69,15 @@ final class FibonacciTest extends TestCase
 
     public function testPrepareInputDevuelveElIndicePedido(): void
     {
-        $this->assertSame(1_000, $this->fibonacci->prepareInput(1_000));
+        $this->assertSame(10, $this->fibonacci->prepareInput(10));
     }
 
-    public function testEsDeterminista(): void
+    public function testDosEjecucionesConsecutivasDanElMismoValor(): void
     {
-        $otro = new Fibonacci();
+        $primera = $this->fibonacci->execute(10_000);
+        $segunda = $this->fibonacci->execute(10_000);
 
-        $this->assertSame($otro->execute(10_000), $this->fibonacci->execute(10_000));
+        $this->assertSame($primera, $segunda);
     }
 
     /**
