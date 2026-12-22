@@ -40,6 +40,7 @@ final class AlgorithmRegistry
         return new self(
             new MergeSort(),
             new Fibonacci(),
+            new QuickSort(),
             // Añade aquí los algoritmos nuevos, p. ej.: new QuickSort(),
         );
     }
