@@ -11,7 +11,7 @@ Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devue
 | Algoritmo                            | Nombre en la API | Estado             | Tamaño máximo |
 | ------------------------------------ | ---------------- | ------------------ | ------------- |
 | MergeSort                            | `mergesort`      | ✅ Implementado    | 1.000.000     |
-| QuickSort                            | `quicksort`      | ⏳ Pendiente (501) | —             |
+| QuickSort                            | `quicksort`      | ✅ Implementado    | 1.000.000     |
 | InsertionSort                        | `insertionsort`  | ⏳ Pendiente (501) | —             |
 | SelectionSort                        | `selectionsort`  | ⏳ Pendiente (501) | —             |
 | Fibonacci (`F(n) mod 1.000.000.007`) | `fibonacci`      | ✅ Implementado    | 10.000.000    |
