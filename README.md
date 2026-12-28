@@ -12,7 +12,7 @@ Recibe un algoritmo clásico y un tamaño de entrada, lo ejecuta 5 veces y devue
 | ------------------------------------ | ---------------- | ------------------ | ------------- |
 | MergeSort                            | `mergesort`      | ✅ Implementado    | 1.000.000     |
 | QuickSort                            | `quicksort`      | ✅ Implementado    | 1.000.000     |
-| InsertionSort                        | `insertionsort`  | ⏳ Pendiente (501) | —             |
+| InsertionSort                        | `insertionsort`  | ✅ Implementado    | 20.000        |
 | SelectionSort                        | `selectionsort`  | ⏳ Pendiente (501) | —             |
 | Fibonacci (`F(n) mod 1.000.000.007`) | `fibonacci`      | ✅ Implementado    | 10.000.000    |
 | Multiplicación de matrices           | `matmul`         | ⏳ Pendiente (501) | —             |
